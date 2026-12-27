@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <title>Thời tiết đơn giản</title>
+  <style>
+    /* 1. Phần CSS: Trang trí giao diện cho gọn gàng */
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #eef2f5;
+      display: flex;
+      justify-content: center;
+      padding-top: 50px;
+    }
+    .box {
+      background: white;
+      width: 340px;
+      padding: 25px;
+      border-radius: 15px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+      text-align: center;
+    }
+    select {
+      width: 100%;
+      padding: 10px;
+      font-size: 16px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      margin-bottom: 20px;
+    }
+    .nhiet-do {
+      font-size: 48px;
+      font-weight: bold;
+      color: #007bff;
+      margin: 10px 0;
+    }
+    .trang-thai {
+      font-size: 18px;
+      color: #555;
+      margin-bottom: 10px;
+    }
+    .chi-tiet {
+      font-size: 14px;
+      color: #777;
+      border-top: 1px solid #eee;
+      padding-top: 15px;
+      margin-top: 15px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 2. Phần HTML: Khung hiển thị -->
+  <div class="box">
+    <h3>🌤️ Dự Báo Thời Tiết</h3>
+
+    <!-- Hộp chọn tỉnh thành (Value là tọa độ vĩ độ,kinh độ) -->
+    <select id="chon-tinh" onchange="layThoiTiet()">
+      <option value="21.02,105.85">Hà Nội</option>
+      <option value="10.82,106.62">TP. Hồ Chí Minh</option>
+      <option value="16.05,108.20">Đà Nẵng</option>
+      <option value="20.84,106.68">Hải Phòng</option>
+      <option value="10.04,105.74">Cần Thơ</option>
+      <option value="20.25,105.97">Ninh Bình</option>
+      <option value="11.94,108.45">Đà Lạt (Lâm Đồng)</option>
+      <option value="12.25,109.05">Nha Trang (Khánh Hòa)</option>
+    </select>
+
+    <!-- Nơi hiện kết quả -->
+    <div id="nhiet-do" class="nhiet-do">--°C</div>
+    <div id="trang-thai" class="trang-thai">Đang tải...</div>
+    <div id="chi-tiet" class="chi-tiet">Gió: -- km/h</div>
+  </div>
+
+  <!-- 3. Phần JavaScript: Lấy dữ liệu từ API -->
+  <script>
+    function layThoiTiet() {
+      // Bước 1: Lấy tọa độ của tỉnh đang được chọn
+      var giaTri = document.getElementById("chon-tinh").value;
+      var toaDo = giaTri.split(","); // Tách thành mảng [vĩ độ, kinh độ]
+      var viDo = toaDo[0];
+      var kinhDo = toaDo[1];
+
+      // Bước 2: Tạo đường link gọi API miễn phí của Open-Meteo
+      var linkAPI = "https://api.open-meteo.com/v1/forecast?latitude=" + viDo + "&longitude=" + kinhDo + "&current_weather=true";
+
+      // Bước 3: Gọi API và xử lý dữ liệu trả về
+      fetch(linkAPI)
+        .then(function(phanHoi) {
+          return phanHoi.json(); // Chuyển dữ liệu sang dạng JSON dễ đọc
+        })
+        .then(function(duLieu) {
+          // Lấy thông tin thời tiết hiện tại từ dữ liệu API
+          var thoiTiet = duLieu.current_weather;
+
+          // Hiển thị nhiệt độ và tốc độ gió lên màn hình
+          document.getElementById("nhiet-do").innerText = thoiTiet.temperature + "°C";
+          document.getElementById("chi-tiet").innerText = "Tốc độ gió: " + thoiTiet.windspeed + " km/h";
+
+          // Đổi mã số thời tiết sang chữ tiếng Việt đơn giản
+          var maThoiTiet = thoiTiet.weathercode;
+          var moTa = "Trời nhiều mây ☁️";
+          
+          if (maThoiTiet === 0) {
+            moTa = "Trời quang, có nắng ☀️";
+          } else if (maThoiTiet >= 51 && maThoiTiet <= 82) {
+            moTa = "Trời có mưa 🌧️";
+          } else if (maThoiTiet >= 95) {
+            moTa = "Có mưa dông ⛈️";
+          }
+
+          document.getElementById("trang-thai").innerText = moTa;
+        })
+        .catch(function() {
+          document.getElementById("trang-thai").innerText = "Lỗi không lấy được dữ liệu!";
+        });
+    }
+
+    // Tự động chạy hàm này ngay khi vừa mở trang web
+    layThoiTiet();
+  </script>
+
+</body>
+</html>
